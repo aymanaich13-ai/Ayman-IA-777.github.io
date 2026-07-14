@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayman — Inteligencia Artificial & Presencia Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#06060B;
+    --void-2:#0D0E17;
+    --violet:#7C5CFC;
+    --violet-soft:#A78BFA;
+    --cyan:#33E6FF;
+    --white:#F4F3FA;
+    --muted:#8B8CA3;
+    --glass:rgba(255,255,255,.04);
+    --glass-border:rgba(255,255,255,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--white);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{text-decoration:none;color:inherit;}
+  img,svg{display:block;max-width:100%;}
+
+  /* ---------------- STARFIELD BG ---------------- */
+  .stars{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,.5) 50%, transparent 50%),
+                      radial-gradient(1.5px 1.5px at 70% 65%, rgba(255,255,255,.35) 50%, transparent 50%),
+                      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.4) 50%, transparent 50%),
+                      radial-gradient(1.5px 1.5px at 85% 20%, rgba(255,255,255,.3) 50%, transparent 50%),
+                      radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,.4) 50%, transparent 50%);
+    background-size:600px 600px;
+  }
+
+  /* ---------------- NAV ---------------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 6%;
+    transition:background .35s ease, padding .35s ease, border-color .35s ease;
+    border-bottom:1px solid transparent;
+  }
+  header.scrolled{
+    background:rgba(6,6,11,.85);backdrop-filter:blur(12px);
+    padding:14px 6%;border-color:var(--glass-border);
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;letter-spacing:.5px;}
+  .logo .core{
+    width:32px;height:32px;border-radius:50%;
+    background:conic-gradient(from 0deg, var(--violet), var(--cyan), var(--violet));
+    display:flex;align-items:center;justify-content:center;
+    animation:spin 6s linear infinite;
+    box-shadow:0 0 18px rgba(124,92,252,.5);
+  }
+  .logo .core::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--void);}
+  @keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+  nav.desktop ul{display:flex;gap:36px;list-style:none;}
+  nav.desktop a{
+    font-size:.82rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+    font-weight:500;position:relative;padding-bottom:4px;transition:color .3s ease;
+  }
+  nav.desktop a:hover{color:var(--white);}
+  nav.desktop a::after{content:'';position:absolute;left:0;bottom:0;height:1px;width:0%;background:var(--cyan);transition:width .3s ease;}
+  nav.desktop a:hover::after{width:100%;}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;z-index:1100;padding:8px;}
+  .burger span{width:24px;height:2px;background:var(--white);transition:.3s;}
+  .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .burger.open span:nth-child(2){opacity:0;}
+  .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+  .mobile-nav{
+    position:fixed;inset:0;background:var(--void-2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;
+    transform:translateX(100%);transition:transform .4s ease;z-index:1050;
+  }
+  .mobile-nav.open{transform:translateX(0);}
+  .mobile-nav a{font-size:1.6rem;letter-spacing:1px;font-weight:600;}
+
+  /* ---------------- HERO 4D ---------------- */
+  .hero{
+    position:relative;min-height:100svh;
+    display:flex;align-items:center;
+    background:radial-gradient(ellipse 900px 600px at 75% 20%, rgba(124,92,252,.16), transparent 60%),
+               radial-gradient(ellipse 700px 500px at 15% 80%, rgba(51,230,255,.08), transparent 60%),
+               var(--void);
+    overflow:hidden;
+    perspective:1200px;
+  }
+  .parallax-field{position:absolute;inset:0;pointer-events:none;}
+  .p-layer{position:absolute;will-change:transform;transition:transform .12s ease-out;}
+  .ring-a{width:560px;height:560px;border:1px solid rgba(124,92,252,.22);border-radius:50%;top:-160px;right:-140px;}
+  .ring-b{width:380px;height:380px;border:1px solid rgba(51,230,255,.18);border-radius:50%;top:-40px;right:20px;}
+  .orb-a{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 20px var(--cyan);top:20%;left:8%;}
+  .orb-b{width:6px;height:6px;border-radius:50%;background:var(--violet-soft);box-shadow:0 0 14px var(--violet-soft);top:65%;left:20%;}
+  .orb-c{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 16px var(--violet);top:40%;left:4%;}
+
+  .hero-content{position:relative;z-index:3;width:100%;padding:130px 6% 60px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:12px;
+    font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;
+    color:var(--cyan);margin-bottom:22px;
+    opacity:0;animation:fadeUp .7s ease .1s forwards;
+  }
+  .eyebrow::before{content:'';width:34px;height:1px;background:var(--cyan);}
+  .hero h1{
+    font-size:clamp(2.6rem,6vw,4.6rem);font-weight:700;line-height:1.05;letter-spacing:-1px;margin-bottom:22px;
+    opacity:0;animation:fadeUp .8s ease .22s forwards;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(100deg, var(--violet-soft), var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+  .hero p.lead{
+    max-width:520px;color:var(--muted);font-size:1.05rem;line-height:1.75;margin-bottom:34px;
+    opacity:0;animation:fadeUp .8s ease .34s forwards;
+  }
+  .btn-row{display:flex;gap:16px;flex-wrap:wrap;opacity:0;animation:fadeUp .8s ease .46s forwards;}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;padding:16px 30px;border-radius:8px;border:none;cursor:pointer;
+    font-weight:600;font-size:.88rem;letter-spacing:.3px;transition:transform .3s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .btn-primary{background:linear-gradient(100deg, var(--violet), var(--cyan));color:var(--void);}
+  .btn-primary:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(124,92,252,.35);}
+  .btn-outline{background:var(--glass);border:1px solid var(--glass-border);color:var(--white);}
+  .btn-outline:hover{border-color:var(--cyan);transform:translateY(-4px);}
+
+  /* AI CORE 4D visual */
+  .ai-core-wrap{position:relative;height:400px;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;}
+  .core-stage{position:relative;width:300px;height:300px;transform-style:preserve-3d;animation:coreFloat 6s ease-in-out infinite;}
+  @keyframes coreFloat{0%,100%{transform:rotateY(-10deg) rotateX(6deg) translateY(0);}50%{transform:rotateY(10deg) rotateX(-3deg) translateY(-16px);}}
+  .core-ring{position:absolute;inset:0;margin:auto;border-radius:50%;border:1px dashed rgba(124,92,252,.35);}
+  .core-ring.r1{width:300px;height:300px;}
+  .core-ring.r2{width:220px;height:220px;border-color:rgba(51,230,255,.3);animation:spin 18s linear infinite;}
+  .core-glow{
+    position:absolute;inset:0;margin:auto;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle, rgba(124,92,252,.5), transparent 70%);
+    filter:blur(6px);
+  }
+  .core-center{
+    position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;
+    background:linear-gradient(150deg, var(--violet), var(--cyan));
+    display:flex;align-items:center;justify-content:center;font-size:2.4rem;
+    box-shadow:0 20px 50px -10px rgba(124,92,252,.6);
+  }
+  .orbit-icon{
+    position:absolute;width:58px;height:58px;border-radius:14px;
+    background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+  }
+  .oi1{top:0%;left:50%;animation:orbitFloat 5s ease-in-out infinite;}
+  .oi2{top:30%;right:-6%;animation:orbitFloat 5s ease-in-out infinite .6s;}
+  .oi3{bottom:6%;right:6%;animation:orbitFloat 5s ease-in-out infinite 1.2s;}
+  .oi4{bottom:6%;left:6%;animation:orbitFloat 5s ease-in-out infinite 1.8s;}
+  .oi5{top:30%;left:-6%;animation:orbitFloat 5s ease-in-out infinite 2.4s;}
+  .oi6{top:-8%;left:78%;animation:orbitFloat 5s ease-in-out infinite 3s;}
+  @keyframes orbitFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+  .scroll-cue{
+    position:absolute;bottom:24px;left:6%;z-index:3;display:flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:2px;color:var(--muted);
+  }
+  .scroll-cue .line{width:1px;height:34px;background:rgba(255,255,255,.25);animation:scrollLine 1.8s ease-in-out infinite;}
+  @keyframes scrollLine{0%,100%{transform:scaleY(1);opacity:.3;}50%{transform:scaleY(.4);opacity:1;}}
+
+  /* ---------------- REVEAL ---------------- */
+  .reveal{opacity:0;transform:translateY(38px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  .rd1.visible{transition-delay:.1s;}
+  .rd2.visible{transition-delay:.2s;}
+  .rd3.visible{transition-delay:.3s;}
+
+  section{padding:120px 6%;position:relative;}
+  .section-head{max-width:620px;margin-bottom:56px;}
+  .section-head .eyebrow{color:var(--cyan);}
+  .section-head h2{font-size:clamp(2.2rem,4.6vw,3.2rem);font-weight:700;letter-spacing:-.5px;}
+  .section-head p{color:var(--muted);margin-top:14px;font-size:1rem;line-height:1.7;}
+
+  /* ---------------- SOBRE AYMAN ---------------- */
+  #sobre{background:var(--void-2);}
+  .about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center;}
+  .avatar-card{
+    position:relative;aspect-ratio:1/1;border-radius:20px;
+    background:linear-gradient(160deg, rgba(124,92,252,.18), rgba(51,230,255,.08));
+    border:1px solid var(--glass-border);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .avatar-card .initial{
+    font-size:7rem;font-weight:700;
+    background:linear-gradient(160deg, var(--violet-soft), var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .avatar-card .ring-deco{position:absolute;inset:18px;border:1px dashed rgba(255,255,255,.15);border-radius:16px;}
+  .about-text p{color:#C4C4D6;font-size:1.03rem;line-height:1.85;margin-bottom:18px;}
+  .stat-row{display:flex;gap:0;margin-top:36px;border-top:1px solid var(--glass-border);}
+  .stat{flex:1;padding:22px 0;border-right:1px solid var(--glass-border);}
+  .stat:last-child{border-right:none;}
+  .stat .num{font-size:1.9rem;font-weight:700;background:linear-gradient(100deg,var(--violet-soft),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .stat .lbl{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+  /* ---------------- SERVICIOS (glass 3D tilt cards) ---------------- */
+  #servicios{background:var(--void);}
+  .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .service-card{
+    position:relative;background:var(--glass);border:1px solid var(--glass-border);
+    border-radius:16px;padding:34px 28px;overflow:hidden;
+    transform-style:preserve-3d;transition:transform .2s ease, border-color .3s ease, background .3s ease;
+  }
+  .service-card:hover{border-color:rgba(124,92,252,.5);background:rgba(124,92,252,.06);}
+  .service-card .glow{
+    position:absolute;top:-40%;right:-30%;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle, rgba(124,92,252,.25), transparent 70%);
+    pointer-events:none;
+  }
+  .service-card .icon{
+    width:52px;height:52px;border-radius:12px;
+    background:linear-gradient(150deg, var(--violet), var(--cyan));
+    display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:20px;
+  }
+  .service-card h3{font-size:1.2rem;font-weight:700;margin-bottom:10px;}
+  .service-card p{color:var(--muted);font-size:.9rem;line-height:1.6;}
+
+  /* ---------------- PROCESO ---------------- */
+  #proceso{background:var(--void-2);}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--glass-border);border-radius:16px;overflow:hidden;}
+  .step{background:var(--void-2);padding:38px 24px;text-align:center;}
+  .step .n{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.8rem;margin-bottom:14px;}
+  .step h4{font-size:1rem;margin-bottom:10px;font-weight:700;}
+  .step p{color:var(--muted);font-size:.86rem;line-height:1.6;}
+
+  /* ---------------- CONTACTO ---------------- */
+  #contacto{background:var(--void);text-align:center;}
+  .contact-box{max-width:600px;margin:0 auto;}
+  .contact-box h2{font-size:clamp(2rem,4.6vw,3rem);font-weight:700;margin-bottom:16px;}
+  .contact-box p{color:var(--muted);margin-bottom:32px;line-height:1.7;}
+  .contact-cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:520px;margin:0 auto 36px;}
+  .c-card{
+    background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:26px 20px;
+    transition:transform .3s ease, border-color .3s ease;
+  }
+  .c-card:hover{transform:translateY(-6px);border-color:var(--cyan);}
+  .c-card .ic{font-size:1.5rem;margin-bottom:10px;}
+  .c-card .val{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--white);}
+  .c-card .lbl{font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+
+  footer{
+    background:var(--void-2);padding:28px 6%;text-align:center;
+    border-top:1px solid var(--glass-border);
+    font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.5px;color:var(--muted);
+  }
+
+  @media (max-width:900px){
+    nav.desktop{display:none;}
+    .burger{display:flex;}
+    .hero-content{grid-template-columns:1fr;}
+    .ai-core-wrap{order:-1;height:280px;}
+    .core-stage{width:230px;height:230px;}
+    .about-grid{grid-template-columns:1fr;gap:40px;}
+    .avatar-card{max-width:280px;margin:0 auto;}
+    .service-grid{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .contact-cards{grid-template-columns:1fr;}
+  }
+  @media (max-width:520px){
+    section{padding:90px 6%;}
+    .stat-row{flex-wrap:wrap;}
+    .stat{flex:1 1 50%;border-bottom:1px solid var(--glass-border);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <a href="#inicio" class="logo"><span class="core"></span>AYMAN</a>
+  <nav class="desktop">
+    <ul>
+      <li><a href="#sobre">Sobre mí</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#proceso">Proceso</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+  <button class="burger" id="burger" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+</header>
+
+<nav class="mobile-nav" id="mobileNav">
+  <a href="#inicio">Inicio</a>
+  <a href="#sobre">Sobre mí</a>
+  <a href="#servicios">Servicios</a>
+  <a href="#proceso">Proceso</a>
+  <a href="#contacto">Contacto</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="stars"></div>
+  <div class="parallax-field" id="parallaxField">
+    <div class="p-layer ring-a" data-depth="15"></div>
+    <div class="p-layer ring-b" data-depth="25"></div>
+    <div class="p-layer orb-a" data-depth="60"></div>
+    <div class="p-layer orb-b" data-depth="80"></div>
+    <div class="p-layer orb-c" data-depth="45"></div>
+  </div>
+
+  <div class="hero-content">
+    <div>
+      <p class="eyebrow">Fundador · Inteligencia Artificial</p>
+      <h1>Soy <span class="grad">Ayman</span><br>construyo tu presencia digital con IA</h1>
+      <p class="lead">Emprendedor especializado en inteligencia artificial. Diseño webs, gestiono redes sociales, creo contenido en foto y vídeo, y desarrollo soluciones de IA a medida para que tu marca destaque online.</p>
+      <div class="btn-row">
+        <a href="#servicios" class="btn btn-primary">Ver servicios</a>
+        <a href="#contacto" class="btn btn-outline">Hablemos</a>
+      </div>
+    </div>
+
+    <div class="ai-core-wrap">
+      <div class="core-stage">
+        <div class="core-ring r1"></div>
+        <div class="core-ring r2"></div>
+        <div class="core-glow"></div>
+        <div class="core-center">🤖</div>
+        <div class="orbit-icon oi1">📱</div>
+        <div class="orbit-icon oi2">🌐</div>
+        <div class="orbit-icon oi3">📸</div>
+        <div class="orbit-icon oi4">🎬</div>
+        <div class="orbit-icon oi5">▦</div>
+        <div class="orbit-icon oi6">✨</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span class="line"></span>SCROLL</div>
+</section>
+
+<!-- SOBRE AYMAN -->
+<section id="sobre">
+  <div class="about-grid">
+    <div class="avatar-card reveal">
+      <div class="ring-deco"></div>
+      <div class="initial">A</div>
+    </div>
+    <div class="about-text reveal rd1">
+      <p class="eyebrow" style="color:var(--cyan);">Quién soy</p>
+      <h2 style="font-size:clamp(1.9rem,4vw,2.6rem);font-weight:700;margin-bottom:18px;">Ayman, creador de soluciones digitales con IA</h2>
+      <p>Soy Ayman, emprendedor apasionado por la inteligencia artificial y todo lo que tiene que ver con construir marca en el mundo digital. Ayudo a personas y negocios a dar el salto online de forma profesional, sin complicaciones.</p>
+      <p>Desde el desarrollo de páginas web hasta la gestión completa de redes sociales, pasando por fotografía, vídeo y automatizaciones con IA: me encargo de que tu proyecto tenga una imagen sólida y funcione de verdad.</p>
+      <div class="stat-row">
+        <div class="stat"><div class="num">6</div><div class="lbl">Servicios digitales</div></div>
+        <div class="stat"><div class="num">IA</div><div class="lbl">Como eje central</div></div>
+        <div class="stat"><div class="num">100%</div><div class="lbl">A medida</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="section-head reveal">
+    <p class="eyebrow">Lo que hago</p>
+    <h2>Servicios</h2>
+    <p>Todo lo que necesitas para tener presencia digital, gestionado desde un mismo lugar.</p>
+  </div>
+  <div class="service-grid">
+    <div class="service-card reveal">
+      <div class="glow"></div>
+      <div class="icon">📱</div>
+      <h3>Redes sociales</h3>
+      <p>Gestión y planificación de cuentas: contenido, publicaciones y crecimiento de tu comunidad.</p>
+    </div>
+    <div class="service-card reveal rd1">
+      <div class="glow"></div>
+      <div class="icon">🤖</div>
+      <h3>Inteligencia Artificial</h3>
+      <p>Creación de asistentes y automatizaciones con IA adaptadas a tu negocio o proyecto.</p>
+    </div>
+    <div class="service-card reveal rd2">
+      <div class="glow"></div>
+      <div class="icon">🌐</div>
+      <h3>Páginas web</h3>
+      <p>Diseño y desarrollo de webs modernas, responsive y con animaciones propias.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="glow"></div>
+      <div class="icon">📸</div>
+      <h3>Fotografía</h3>
+      <p>Producción y edición de fotografía para dar una imagen profesional a tu marca.</p>
+    </div>
+    <div class="service-card reveal rd1">
+      <div class="glow"></div>
+      <div class="icon">🎬</div>
+      <h3>Vídeo</h3>
+      <p>Grabación, edición y estrategia de vídeo, incluida la monetización de contenido.</p>
+    </div>
+    <div class="service-card reveal rd2">
+      <div class="glow"></div>
+      <div class="icon">▦</div>
+      <h3>Códigos QR</h3>
+      <p>Diseño de códigos QR personalizados para menús, enlaces, contacto o lo que necesites.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section id="proceso">
+  <div class="section-head reveal">
+    <p class="eyebrow">Cómo trabajo</p>
+    <h2>De la idea al resultado</h2>
+  </div>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="n">01</div>
+      <h4>Contacto</h4>
+      <p>Me cuentas qué necesitas y cuáles son tus objetivos.</p>
+    </div>
+    <div class="step">
+      <div class="n">02</div>
+      <h4>Propuesta</h4>
+      <p>Defino el servicio o combinación de servicios que mejor encaja.</p>
+    </div>
+    <div class="step">
+      <div class="n">03</div>
+      <h4>Desarrollo</h4>
+      <p>Trabajo en tu proyecto con actualizaciones durante el proceso.</p>
+    </div>
+    <div class="step">
+      <div class="n">04</div>
+      <h4>Entrega</h4>
+      <p>Recibes el resultado final y ajustamos lo que haga falta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="contact-box reveal">
+    <p class="eyebrow" style="justify-content:center;color:var(--cyan);">Hablemos</p>
+    <h2>¿Listo para dar el salto digital?</h2>
+    <p>Cuéntame tu proyecto y te ayudo a construir tu presencia online con inteligencia artificial.</p>
+    <div class="contact-cards">
+      <div class="c-card">
+        <div class="ic">📞</div>
+        <div class="val">602 49 81 69</div>
+        <div class="lbl">Teléfono</div>
+      </div>
+      <div class="c-card">
+        <div class="ic">✉</div>
+        <div class="val">aymanaich13@gmaiil.com</div>
+        <div class="lbl">Email</div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <a href="tel:+34602498169" class="btn btn-primary">Llamar ahora</a>
+      <a href="mailto:aymanaich13@gmaiil.com" class="btn btn-outline">Enviar correo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 AYMAN — Inteligencia Artificial & Presencia Digital.
+</footer>
+
+<script>
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 40));
+
+  const burger = document.getElementById('burger');
+  const mobileNav = document.getElementById('mobileNav');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileNav.classList.toggle('open');
+  });
+  mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('open'); mobileNav.classList.remove('open');
+  }));
+
+  // 4D parallax hero layers following the cursor
+  const field = document.getElementById('parallaxField');
+  const layers = document.querySelectorAll('.p-layer');
+  document.querySelector('.hero').addEventListener('mousemove', (e) => {
+    const { innerWidth, innerHeight } = window;
+    const x = (e.clientX - innerWidth / 2) / innerWidth;
+    const y = (e.clientY - innerHeight / 2) / innerHeight;
+    layers.forEach(layer => {
+      const depth = parseFloat(layer.getAttribute('data-depth')) || 30;
+      layer.style.transform = `translate3d(${x*depth}px, ${y*depth}px, 0)`;
+    });
+  });
+
+  // 3D tilt on service cards
+  document.querySelectorAll('.service-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `perspective(600px) rotateY(${px*10}deg) rotateX(${-py*10}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
